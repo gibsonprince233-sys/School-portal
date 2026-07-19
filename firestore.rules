@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'westdamiete17@gmail.com' ||
+        request.auth.token.email == 'admin@cssido.edu.ng' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 1. Students collection
+    match /students/{studentId} {
+      allow read: if true; // Publicly readable for result lookup and verification
+      allow write: if isAdmin();
+    }
+
+    // 2. Results collection
+    match /results/{resultId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 3. Announcements collection
+    match /announcements/{announcementId} {
+      allow read: if true; // Publicly readable news bulletin
+      allow write: if isAdmin();
+    }
+
+    // 4. Calendar Events collection
+    match /calendar_events/{eventId} {
+      allow read: if true; // Publicly readable school calendar
+      allow write: if isAdmin();
+    }
+
+    // 5. Audit Logs collection
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if true; // Allowed so public actions (e.g. results checked) can log
+      allow update, delete: if isAdmin();
+    }
+
+    // 6. PIN Requests collection
+    match /pin_requests/{requestId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public students can submit PIN assistance requests
+      allow update, delete: if isAdmin();
+    }
+
+    // Admins configuration
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Represents a student in the school registry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique student identifier" },
+        "fullName": { "type": "string", "description": "Full name of the student" },
+        "admissionNumber": { "type": "string", "description": "Admission Number" },
+        "examNumber": { "type": "string", "description": "Unique Examination Number used for checking results" },
+        "gender": { "type": "string", "enum": ["Male", "Female"], "description": "Gender of the student" },
+        "currentClass": { "type": "string", "enum": ["JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"], "description": "Current grade class of the student" },
+        "passportUrl": { "type": "string", "description": "Reference URL to student's face passport" },
+        "pin": { "type": "string", "description": "4-digit administrative security login PIN" }
+      },
+      "required": ["id", "fullName", "admissionNumber", "examNumber", "gender", "currentClass"]
+    },
+    "AcademicResult": {
+      "title": "AcademicResult",
+      "description": "Represents an academic report card for a specific student, term, and session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique report card ID" },
+        "studentId": { "type": "string", "description": "Linked Student ID" },
+        "examNumber": { "type": "string", "description": "Examination Number" },
+        "class": { "type": "string", "enum": ["JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"], "description": "Class level of the result" },
+        "session": { "type": "string", "description": "Academic Session, e.g. 2025/2026" },
+        "term": { "type": "string", "enum": ["First Term", "Second Term", "Third Term"], "description": "School term" },
+        "scores": { "type": "array", "description": "List of subject scores" },
+        "attendance": { "type": "number", "description": "Days present" },
+        "principalsComment": { "type": "string", "description": "Principal's feedback remarks" },
+        "teachersComment": { "type": "string", "description": "Form teacher's feedback remarks" },
+        "nextTermResumptionDate": { "type": "string", "description": "Resumption date string" },
+        "isPublished": { "type": "boolean", "description": "Whether the result is viewable by students" },
+        "totalScore": { "type": "number", "description": "Sum of total scores across all subjects" },
+        "averageScore": { "type": "number", "description": "Average score" },
+        "classPosition": { "type": "number", "description": "Position in class" },
+        "classSize": { "type": "number", "description": "Total size of the class" },
+        "passStatus": { "type": "string", "enum": ["PASS", "FAIL"], "description": "Overall pass/fail outcome" }
+      },
+      "required": ["id", "studentId", "examNumber", "class", "session", "term", "scores", "attendance", "isPublished"]
+    },
+    "NewsAnnouncement": {
+      "title": "NewsAnnouncement",
+      "description": "A school bulletin announcement or news post",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique announcement ID" },
+        "title": { "type": "string", "description": "Title of the post" },
+        "date": { "type": "string", "description": "Publish date" },
+        "excerpt": { "type": "string", "description": "Brief summary snippet" },
+        "content": { "type": "string", "description": "Full post content body" },
+        "category": { "type": "string", "enum": ["Academics", "Admission", "General", "Events"], "description": "Bulletin category" }
+      },
+      "required": ["id", "title", "date", "excerpt", "content", "category"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "An event on the school academic calendar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique event ID" },
+        "date": { "type": "string", "description": "Event date" },
+        "title": { "type": "string", "description": "Title of event" },
+        "description": { "type": "string", "description": "Event details description" },
+        "type": { "type": "string", "enum": ["Resumption", "Holiday", "Exam", "Meeting", "General"], "description": "Type of calendar item" }
+      },
+      "required": ["id", "date", "title", "description", "type"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "An administrative audit log tracking portal actions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique log ID" },
+        "timestamp": { "type": "string", "description": "ISO timestamp" },
+        "user": { "type": "string", "description": "Admin user details" },
+        "action": { "type": "string", "description": "Action performed" },
+        "details": { "type": "string", "description": "Detailed log description text" }
+      },
+      "required": ["id", "timestamp", "user", "action", "details"]
+    },
+    "PinRequest": {
+      "title": "PinRequest",
+      "description": "A PIN assistance or forgot PIN message sent by a student",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique request ID" },
+        "admissionNumber": { "type": "string", "description": "The student's admission number" },
+        "fullName": { "type": "string", "description": "The student's full name" },
+        "contactMethod": { "type": "string", "description": "How to contact the student (email or phone)" },
+        "message": { "type": "string", "description": "Detailed message from student" },
+        "timestamp": { "type": "string", "description": "ISO timestamp of the request" },
+        "resolved": { "type": "boolean", "description": "Whether the administrator has resolved the request" }
+      },
+      "required": ["id", "admissionNumber", "fullName", "timestamp", "resolved"]
+    }
+  },
+  "firestore": {
+    "students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "School students registry"
+    },
+    "results/{resultId}": {
+      "schema": { "$ref": "#/entities/AcademicResult" },
+      "description": "Student term report card sheets"
+    },
+    "announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/NewsAnnouncement" },
+      "description": "School bulletin news and posts"
+    },
+    "calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Academic calendar planning items"
+    },
+    "audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative audit tracking trails"
+    },
+    "pin_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PinRequest" },
+      "description": "Help requests sent by students who forgot their login PIN"
+    }
+  }
+}
